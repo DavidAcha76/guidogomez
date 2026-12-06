@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#174cce">
+  <meta name="description" content="Laboratorio de diseño, cálculo y simulación de resortes helicoidales para estudiantes de ingeniería.">
+  <title>SpringLab · Simulador de resortes</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/three.min.js" defer></script>
+  <script src="icons.js" defer></script>
+  <script src="mechanics.js" defer></script>
+  <script src="viewer.js" defer></script>
+  <script src="theory.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="booting">
+  <header class="topbar"><div class="nav-wrap">
+    <a class="brand" href="#simulador" aria-label="SpringLab, simulador"><span data-icon="brand"></span>SpringLab</a>
+    <span class="brand-caption">Laboratorio virtual</span>
+    <nav aria-label="Navegación principal">
+      <a href="#simulador" data-tab="simulador"><span data-icon="box"></span>Simulador</a>
+      <a href="#teoria" data-tab="teoria"><span data-icon="book"></span>Teoría</a>
+      <a href="#historial" data-tab="historial"><span data-icon="history"></span>Historial</a>
+    </nav>
+    <button class="top-help" id="help" aria-label="Guía de uso" title="Guía de uso"><span data-icon="help"></span></button>
+  </div></header>
+  <main>
+    <section id="simulador" class="page">
+      <div class="intro"><div><div class="eyebrow"><i></i> Ingeniería mecánica</div><h1>Simulador de resortes</h1><p>Diseña, dimensiona y evalúa el comportamiento de un resorte bajo carga.</p></div>
+        <span class="unit-chip"><span data-icon="ruler"></span> Sistema métrico <b>SI</b></span>
+      </div>
+      <div class="workbench">
+        <section class="panel config">
+          <div class="panel-heading"><span class="heading-icon" data-icon="sliders"></span><h2>Configuración</h2></div>
+          <div class="config-body">
+            <fieldset><legend>Tipo de resorte</legend><div class="type-options" id="types"></div></fieldset>
+            <label class="material-label" for="material">Material del resorte</label>
+            <div class="select-wrap"><select id="material"></select><span data-icon="chevron"></span></div>
+            <div class="config-divider"></div>
+            <h3 class="geometry-title">Geometría del resorte</h3>
+            <div id="params"></div>
+            <p class="input-error" id="input-error" role="status" hidden></p>
+            <div class="config-actions">
+              <button class="primary" id="run"><span data-icon="play"></span><span id="run-label">Ejecutar simulación</span></button>
+              <button class="icon-button reset" id="reset" title="Restablecer diseño" aria-label="Restablecer diseño"><span data-icon="reset"></span></button>
+            </div>
+          </div>
+        </section>
+        <section class="panel visualization" id="visual-panel">
+          <div class="panel-heading"><span class="heading-icon" data-icon="box"></span><h2>Visualización 3D</h2><button id="expand" class="quiet-icon end" title="Ampliar visor" aria-label="Ampliar visor"><span data-icon="expand"></span></button></div>
+          <div id="scene" class="scene">
+            <div class="view-select"><span data-icon="layers"></span><select id="view" aria-label="Vista del resorte"><option value="iso">Isométrica</option><option value="front">Frontal</option><option value="top">Superior</option></select><span data-icon="chevron"></span></div>
+            <div id="drawing" aria-label="Modelo tridimensional del resorte con cotas" role="img"></div><canvas id="dimensions" aria-hidden="true"></canvas>
+            <div class="axis" aria-hidden="true"><svg viewBox="0 0 65 60"><g fill="none" stroke-width="1.7" stroke-linecap="round"><path stroke="#25966d" d="M27 38V12m0 0-2.5 4m2.5-4 2.5 4"/><path stroke="#c85d57" d="m27 38 20 10m0 0-5-.3m5 .3-3-4"/><path stroke="#4274c9" d="m27 38-17 8m0 0 4-4m-4 4 5-.2"/></g><g font-size="9" font-family="monospace"><text x="24" y="9" fill="#21825a">Y</text><text x="50" y="52" fill="#b64640">X</text><text x="3" y="52" fill="#356bb9">Z</text></g></svg></div>
+            <div class="stress-legend" aria-hidden="true"><div class="legend-title">Mapa de esfuerzos</div><div class="legend-bar"><i class="legend-tick"></i><i class="legend-tick limit"></i><i class="legend-marker"></i></div><div class="legend-scale"><span>0</span><span class="nmin">n mín</span><span class="limit">límite</span></div><b class="legend-value"><span class="legend-stress"></span><span class="legend-pct"></span></b></div>
+            <div class="zoom"><button id="zoom-out" aria-label="Alejar" title="Alejar"><span data-icon="minus"></span></button><button id="refit" aria-label="Ajustar vista" title="Ajustar vista"><span data-icon="focus"></span></button><button id="zoom-in" aria-label="Acercar" title="Acercar"><span data-icon="plus"></span></button></div>
+          </div>
+          <div class="view-footer"><span class="status-pill" id="model-status"><i></i>En reposo</span><span class="stress-legend mini" aria-hidden="true"><span class="legend-bar"><i class="legend-tick"></i><i class="legend-tick limit"></i><i class="legend-marker"></i></span><b class="legend-value"><span class="legend-pct"></span></b></span><span class="drag-hint"><span data-icon="rotate"></span>Arrastra para girar</span></div>
+        </section>
+        <section class="panel scenario">
+          <div class="panel-heading"><span class="heading-icon" data-icon="flag"></span><h2>Situación de diseño</h2></div>
+          <div class="case-body"><div class="case-art" id="case-art"></div><h3 id="case-title"></h3><p id="case-desc"></p><dl class="requirements" id="requirements"></dl>
+            <button class="secondary change-case" id="change-case"><span data-icon="switch"></span>Cambiar situación</button>
+          </div>
+        </section>
+        <section class="metrics"><div class="metrics-heading"><span data-icon="activity"></span><h2>Parámetros calculados</h2><span class="metrics-line"></span><small>A carga nominal</small></div><div class="metric-grid" id="metric-grid"></div></section>
+      </div>
+      <section id="report" class="panel report" hidden aria-live="polite"></section>
+      <aside class="theory-note"><span class="note-icon" data-icon="book"></span><div><h2>Principio de funcionamiento</h2><p id="principle"></p></div><a href="#teoria" id="theory-link">Consultar teoría <span data-icon="book"></span></a></aside>
+    </section>
+    <section id="teoria" class="page" hidden><div class="intro"><div><div class="eyebrow"><i></i> Ingeniería mecánica</div><h1>Teoría de resortes</h1><p>Consulta los fundamentos, las ecuaciones y los criterios de diseño del laboratorio.</p></div></div><div id="lessons" class="theory-layout"></div></section>
+    <section id="historial" class="page" hidden><div class="intro"><div><div class="eyebrow"><i></i> Ingeniería mecánica</div><h1>Historial de ensayos</h1><p>Compara tus diseños y recupera una configuración para volver a ensayarla.</p></div></div><div id="records"></div></section>
+  </main>
+  <footer><div><span data-icon="brand"></span><strong>SpringLab</strong><span class="foot-rule"></span>Laboratorio virtual de resortes</div><span>Ingeniería mecánica</span></footer>
+  <dialog id="dialog"><div class="dialog-heading"><h2 id="dialog-title"></h2><button id="close-dialog" class="quiet-icon" aria-label="Cerrar"><span data-icon="x"></span></button></div><div id="dialog-content"></div></dialog>
+  <noscript>Activa JavaScript para calcular y simular el resorte.</noscript>
+</body>
+</html>
